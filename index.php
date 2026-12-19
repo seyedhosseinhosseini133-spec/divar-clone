@@ -168,8 +168,28 @@ function e($v) { return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
             </aside>
 
             <main class="main-content">
-                <div class="content-head">
-                    <h1 class="page-heading-text">دیوار تهران: انواع آگهی‌ها و خدمات در تهران</h1>
+                <section class="hero-banner">
+                    <div class="hero-banner-inner">
+                        <div class="hero-copy">
+                            <span class="hero-pill">جدیدترین آگهی‌های شهر</span>
+                            <h1>خرید و فروش نزدیک خودت، <span class="hero-accent">سریع و مطمئن</span></h1>
+                            <p>بهترین آگهی‌ها را ببین، مقایسه کن و آگهی خودت را رایگان ثبت کن.</p>
+                            <div class="hero-actions">
+                                <a class="btn-primary" href="sabt-agahi.php">ثبت آگهی رایگان</a>
+                                <a class="btn-ghost hero-ghost" href="#ads">مشاهده آگهی‌ها</a>
+                            </div>
+                        </div>
+                        <div class="hero-side">
+                            <div class="hero-mini-stat"><strong><?php echo count($ads); ?>+</strong><span>آگهی فعال</span></div>
+                            <div class="hero-mini-stat"><strong>رایگان</strong><span>ثبت آگهی</span></div>
+                            <div class="hero-mini-stat"><strong>سریع</strong><span>جستجوی آسان</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="content-head" id="ads">
+                    <h2 class="section-title">آگهی‌های تازه</h2>
+                    <span class="page-heading-text">دیوار تهران: انواع آگهی‌ها و خدمات در تهران</span>
                 </div>
 
                 <?php if ($q !== '' || $category !== ''): ?>
