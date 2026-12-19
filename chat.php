@@ -8,23 +8,19 @@ function e($v) { return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#7c1d2e">
+    <meta name="theme-color" content="#a62626">
     <title>چت | دیوار</title>
     <link rel="icon" href="https://s100.divarcdn.com/static/thewall-assets/favicon-16x16.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div class="bg-orb orb-1"></div>
-    <div class="bg-orb orb-2"></div>
-    <div class="bg-orb orb-3"></div>
-    <div class="app">
+<body>`n    <div class="app">
         <header class="topbar">
             <div class="topbar-inner">
-                <a class="brand" href="index.php"><span class="brand-mark">دیوار</span><span class="brand-tag">نسخه ویژه</span></a>
+                <a class="brand" href="index.php"><span class="brand-mark">دیوار</span></a>
                 <div class="topbar-title">چت و پیام‌ها</div>
                 <div class="topbar-actions">
                     <a class="icon-btn" href="index.php" aria-label="بازگشت"><i class="fa-solid fa-arrow-right"></i></a>
@@ -154,5 +150,6 @@ function e($v) { return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
     </script>
 </body>
 </html>
+
 
 

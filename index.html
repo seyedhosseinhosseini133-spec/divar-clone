@@ -1,175 +1,150 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#7c1d2e">
-    <title>دیوار | خرید و فروش آنلاین</title>
-    <meta name="description" content="نسخه نمایشی شیک و گلس‌مورفیسم دیوار - خرید و فروش آنلاین">
+    <meta name="theme-color" content="#a62626">
+    <title>دیوار تهران: مرجع انواع نیازمندی و آگهی‌های نو و دست دو در شهر تهران</title>
+    <meta name="description" content="نسخه نمایشی (کلون) سایت دیوار - ساخته شده با HTML/CSS/JS">
     <link rel="icon" href="https://s100.divarcdn.com/static/thewall-assets/favicon-16x16.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="bg-orb orb-1"></div>
-    <div class="bg-orb orb-2"></div>
-    <div class="bg-orb orb-3"></div>
-
     <div class="app">
         <header class="topbar">
             <div class="topbar-inner">
-                <a class="brand" href="index.html" aria-label="دیوار">
-                    <span class="brand-mark">دیوار</span>
-                    <span class="brand-tag">نسخه ویژه</span>
-                </a>
-                <form class="searchbar" onsubmit="event.preventDefault(); filterAds();">
+                <div class="topbar-right">
+                    <a class="brand" href="index.html" aria-label="دیوار">
+                        <img class="brand-logo" src="https://s100.divarcdn.com/static/thewall-assets/mobile-logo.svg" alt="دیوار" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+                        <span class="brand-fallback" style="display:none;">دیوار</span>
+                    </a>
+                    <button class="location-btn" type="button"><i class="fa-solid fa-location-dot"></i><span>تهران</span></button>
+                    <button class="category-btn desktop-only" type="button"><span>دسته‌ها</span><i class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <form class="searchbar" onsubmit="event.preventDefault(); render();">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="q" placeholder="جستجو در همهٔ آگهی‌ها..." aria-label="جستجو" oninput="filterAds()">
+                    <input type="text" id="q" placeholder="جستجو در همهٔ آگهی‌ها" aria-label="جستجو در همهٔ آگهی‌ها" oninput="render()">
                 </form>
-                <div class="topbar-actions">
-                    <div class="location-pill" title="شهر"><i class="fa-solid fa-location-dot"></i><span>تهران</span></div>
-                    <a class="btn-primary desktop-only" href="#post" onclick="openPostDemo(event)"><i class="fa-solid fa-plus"></i><span>ثبت آگهی</span></a>
-                    <a class="icon-btn desktop-only" href="#login" onclick="openLoginDemo(event)" aria-label="دیوار من"><i class="fa-regular fa-user"></i></a>
+                <div class="topbar-left">
+                    <a class="nav-link desktop-only" href="#" onclick="demoMsg(event)"><i class="fa-regular fa-user"></i><span>دیوار من</span></a>
+                    <a class="nav-link desktop-only" href="#" onclick="demoMsg(event)"><i class="fa-regular fa-comment"></i><span>چت</span></a>
+                    <a class="nav-link desktop-only" href="#" onclick="demoMsg(event)"><span>پشتیبانی</span></a>
+                    <a class="btn-primary" href="#" onclick="demoMsg(event)">ثبت آگهی</a>
                 </div>
             </div>
         </header>
 
-        <main class="page">
-            <section class="hero glass">
-                <div class="hero-text">
-                    <p class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> خرید و فروش بی‌واسطه، سریع و امن</p>
-                    <h1>هرچی می‌خوای، <span class="text-gradient">نزدیک خودت</span> پیدا کن</h1>
-                    <p class="hero-sub">آگهی‌های تازه رو ببین، مقایسه کن و در چند ثانیه آگهی خودت رو منتشر کن. ساده، سریع و با یک ظاهر خفن گلس.</p>
-                    <div class="hero-cta">
-                        <a class="btn-primary" href="#post" onclick="openPostDemo(event)"><i class="fa-solid fa-plus"></i> ثبت آگهی رایگان</a>
-                        <a class="btn-ghost" href="#ads"><i class="fa-solid fa-arrow-down"></i> مشاهده آگهی‌ها</a>
-                    </div>
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h2 class="sidebar-title">دسته‌ها</h2>
+                    <ul class="category-list" id="catList"></ul>
                 </div>
-                <div class="hero-panel">
-                    <div class="hero-stats">
-                        <div class="stat glass-soft"><span class="stat-num" id="statCount">۶+</span><span class="stat-label">آگهی فعال</span></div>
-                        <div class="stat glass-soft"><span class="stat-num">آسان</span><span class="stat-label">ثبت آگهی</span></div>
-                        <div class="stat glass-soft"><span class="stat-num">رایگان</span><span class="stat-label">بدون واسطه</span></div>
-                    </div>
-                    <div class="trust-row">
-                        <span><i class="fa-solid fa-shield-halved"></i> تجربه کاربری امن</span>
-                        <span><i class="fa-solid fa-bolt"></i> سریع و سبک</span>
-                    </div>
+                <div class="sidebar-section sidebar-filters">
+                    <div class="filter-box"><button class="filter-toggle" type="button"><i class="fa-solid fa-chevron-down"></i><span>قیمت</span></button></div>
+                    <div class="filter-box"><button class="filter-toggle" type="button"><i class="fa-solid fa-chevron-down"></i><span>وضعیت آگهی</span></button></div>
                 </div>
-            </section>
-
-            <div class="demo-badge glass-soft"><i class="fa-solid fa-circle-info"></i> این نسخه دمو (آنلاین) است. نسخه کامل PHP + MySQL داخل همین ریپو قرار دارد.</div>
-
-            <section class="categories" aria-label="دسته‌بندی‌ها">
-                <div class="cat-scroll" id="catScroll">
-                    <button class="cat-chip active" data-cat="همه" onclick="setCat('همه', this)">همه</button>
-                    <button class="cat-chip" data-cat="وسایل نقلیه" onclick="setCat('وسایل نقلیه', this)">وسایل نقلیه</button>
-                    <button class="cat-chip" data-cat="کالای دیجیتال" onclick="setCat('کالای دیجیتال', this)">کالای دیجیتال</button>
-                    <button class="cat-chip" data-cat="خانه و آشپزخانه" onclick="setCat('خانه و آشپزخانه', this)">خانه و آشپزخانه</button>
-                    <button class="cat-chip" data-cat="خدمات" onclick="setCat('خدمات', this)">خدمات</button>
-                    <button class="cat-chip" data-cat="وسایل شخصی" onclick="setCat('وسایل شخصی', this)">وسایل شخصی</button>
-                    <button class="cat-chip" data-cat="ورزش و سرگرمی" onclick="setCat('ورزش و سرگرمی', this)">ورزش و سرگرمی</button>
+                <div class="sidebar-footer-links">
+                    <a href="#">درباره دیوار</a><a href="#">پشتیبانی</a><a href="#">بلاگ</a>
                 </div>
-            </section>
+            </aside>
 
-            <section class="section-head" id="ads">
-                <div>
-                    <h2>آگهی‌های تازه</h2>
-                    <p class="muted" id="resultText">جدیدترین آگهی‌های منتشرشده</p>
+            <main class="main-content">
+                <div class="content-head">
+                    <h1 class="page-heading-text">دیوار تهران: انواع آگهی‌ها و خدمات در تهران</h1>
                 </div>
-                <a class="link-muted" href="#" id="clearFilter" onclick="resetFilters(event)" style="display:none;">حذف فیلتر</a>
-            </section>
-
-            <section class="ads-grid" id="adsGrid"></section>
-            <div class="empty glass" id="emptyState" style="display:none;">
-                <div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div>
-                <h3>آگهی‌ای پیدا نشد</h3>
-                <p>با این فیلتر چیزی پیدا نکردیم. فیلترها را تغییر بده.</p>
-                <a class="btn-primary" href="#" onclick="resetFilters(event)">نمایش همه</a>
-            </div>
-        </main>
-
-        <footer class="site-footer">
-            <p>ساخته‌شده با ❤️ — <span class="brand-inline">دیوار</span> نسخه گلس</p>
-        </footer>
+                <div class="active-filters" id="activeFilters" style="display:none;"></div>
+                <section class="ads-grid" id="adsGrid"></section>
+                <div class="empty" id="emptyState" style="display:none;">
+                    <h3>آگهی‌ای پیدا نشد</h3>
+                    <p>با این فیلترها نتیجه‌ای پیدا نکردیم.</p>
+                </div>
+            </main>
+        </div>
 
         <nav class="bottom-nav" aria-label="ناوبری اصلی">
             <a class="nav-item active" href="index.html"><span class="nav-icon"><i class="fa-solid fa-house"></i></span><span class="nav-label">آگهی‌ها</span></a>
-            <a class="nav-item" href="#" onclick="toast('بخش نشان‌ها در نسخه دمو فعال نیست'); return false;"><span class="nav-icon"><i class="fa-regular fa-bookmark"></i></span><span class="nav-label">نشان‌ها</span></a>
-            <a class="nav-item nav-item-primary" href="#post" onclick="openPostDemo(event)"><span class="nav-icon nav-icon-plus"><i class="fa-solid fa-circle-plus"></i></span><span class="nav-label">ثبت آگهی</span></a>
-            <a class="nav-item" href="#" onclick="toast('بخش چت در نسخه کامل PHP فعال است'); return false;"><span class="nav-icon"><i class="fa-regular fa-comment-dots"></i></span><span class="nav-label">چت</span></a>
-            <a class="nav-item" href="#login" onclick="openLoginDemo(event)"><span class="nav-icon"><i class="fa-regular fa-user"></i></span><span class="nav-label">دیوار من</span></a>
+            <a class="nav-item" href="#" onclick="demoMsg(event)"><span class="nav-icon"><i class="fa-solid fa-list"></i></span><span class="nav-label">دسته‌ها</span></a>
+            <a class="nav-item" href="#" onclick="demoMsg(event)"><span class="nav-icon"><i class="fa-solid fa-circle-plus"></i></span><span class="nav-label">ثبت آگهی</span></a>
+            <a class="nav-item" href="#" onclick="demoMsg(event)"><span class="nav-icon"><i class="fa-regular fa-comment"></i></span><span class="nav-label">چت</span></a>
+            <a class="nav-item" href="#" onclick="demoMsg(event)"><span class="nav-icon"><i class="fa-regular fa-user"></i></span><span class="nav-label">دیوار من</span></a>
         </nav>
     </div>
 
-    <!-- Demo Modal -->
-    <div id="demoModal" style="display:none; position:fixed; inset:0; z-index:500; background:rgba(10,6,8,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px;">
-        <div class="glass" style="max-width:520px; width:100%; border-radius:24px; padding:28px; position:relative;">
-            <button onclick="closeModal()" style="position:absolute; left:16px; top:14px; width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font-size:1.1rem;">×</button>
-            <h3 id="modalTitle" style="margin-bottom:10px; font-size:1.3rem; font-weight:800;">نسخه دمو</h3>
-            <p id="modalText" class="muted" style="line-height:1.9; margin-bottom:18px;"></p>
-            <a class="btn-primary" href="https://github.com/seyedhosseinhosseini133-spec/divar-clone" target="_blank" rel="noopener">مشاهده کد کامل در گیت‌هاب</a>
-        </div>
-    </div>
-
-    <div id="toast" style="position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-20px); opacity:0; pointer-events:none; transition:.25s ease; z-index:600; padding:12px 18px; border-radius:14px; background:rgba(40,28,34,.88); border:1px solid rgba(255,255,255,.14); color:#fff; backdrop-filter:blur(10px); font-size:.9rem; box-shadow:0 10px 30px rgba(0,0,0,.35);"></div>
-
     <script>
-    const ads = [
-        {title:'آیفون ۱۳ پرو مکس ۲۵۶ گیگ', meta:'در حد نو', price:'۳۵,۰۰۰,۰۰۰ تومان', time:'لحظاتی پیش در تهران', city:'تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&q=80&auto=format&fit=crop'},
-        {title:'مبل راحتی مینیمال ۷ نفره', meta:'سالم و تمیز', price:'۱۸,۵۰۰,۰۰۰ تومان', time:'۱ ساعت پیش در تهران', city:'تهران', cat:'خانه و آشپزخانه', img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&q=80&auto=format&fit=crop'},
-        {title:'دوچرخه کوهستان حرفه‌ای', meta:'کارکرده', price:'۶,۲۰۰,۰۰۰ تومان', time:'۲ ساعت پیش در کرج', city:'کرج', cat:'ورزش و سرگرمی', img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&q=80&auto=format&fit=crop'},
-        {title:'لپ‌تاپ لنوو ThinkPad X1', meta:'کارکرده تمیز', price:'۲۲,۰۰۰,۰۰۰ تومان', time:'امروز در تهران', city:'تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80&auto=format&fit=crop'},
-        {title:'پژو ۲۰۶ تیپ ۵ سفید', meta:'۱۴۰,۰۰۰ کیلومتر', price:'۴۸۰,۰۰۰,۰۰۰ تومان', time:'دیروز در تهران', city:'تهران', cat:'وسایل نقلیه', img:'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800&q=80&auto=format&fit=crop'},
-        {title:'اپل واچ سری ۹', meta:'نو', price:'۱۹,۸۰۰,۰۰۰ تومان', time:'۱۰ دقیقه پیش در تهران', city:'تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?w=800&q=80&auto=format&fit=crop'}
+    const categories = [
+        {name:'همه آگهی‌ها', icon:'fa-layer-group', value:''},
+        {name:'املاک', icon:'fa-building', value:'املاک'},
+        {name:'وسایل نقلیه', icon:'fa-car', value:'وسایل نقلیه'},
+        {name:'کالای دیجیتال', icon:'fa-mobile-screen', value:'کالای دیجیتال'},
+        {name:'خانه و آشپزخانه', icon:'fa-couch', value:'خانه و آشپزخانه'},
+        {name:'خدمات', icon:'fa-screwdriver-wrench', value:'خدمات'},
+        {name:'وسایل شخصی', icon:'fa-shirt', value:'وسایل شخصی'},
+        {name:'سرگرمی و فراغت', icon:'fa-dice', value:'سرگرمی و فراغت'},
+        {name:'اجتماعی', icon:'fa-user-group', value:'اجتماعی'},
+        {name:'تجهیزات و صنعتی', icon:'fa-briefcase', value:'تجهیزات و صنعتی'},
+        {name:'استخدام و کاریابی', icon:'fa-user-tie', value:'استخدام و کاریابی'},
     ];
-    let currentCat = 'همه';
+    const ads = [
+        {title:'آیفون ۱۳ پرو مکس ۲۵۶ گیگ', meta:'در حد نو', price:'۳۵,۰۰۰,۰۰۰ تومان', time:'لحظاتی پیش در تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&q=80&auto=format&fit=crop'},
+        {title:'مبل راحتی مینیمال ۷ نفره', meta:'سالم و تمیز', price:'۱۸,۵۰۰,۰۰۰ تومان', time:'۱ ساعت پیش در تهران', cat:'خانه و آشپزخانه', img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&q=80&auto=format&fit=crop'},
+        {title:'دوچرخه کوهستان حرفه‌ای', meta:'کارکرده', price:'۶,۲۰۰,۰۰۰ تومان', time:'۲ ساعت پیش در کرج', cat:'سرگرمی و فراغت', img:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&q=80&auto=format&fit=crop'},
+        {title:'لپ‌تاپ لنوو ThinkPad X1', meta:'کارکرده تمیز', price:'۲۲,۰۰۰,۰۰۰ تومان', time:'امروز در تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80&auto=format&fit=crop'},
+        {title:'پژو ۲۰۶ تیپ ۵ سفید', meta:'۱۴۰,۰۰۰ کیلومتر', price:'۴۸۰,۰۰۰,۰۰۰ تومان', time:'دیروز در تهران', cat:'وسایل نقلیه', img:'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800&q=80&auto=format&fit=crop'},
+        {title:'اپل واچ سری ۹', meta:'نو', price:'۱۹,۸۰۰,۰۰۰ تومان', time:'۱۰ دقیقه پیش در تهران', cat:'کالای دیجیتال', img:'https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?w=800&q=80&auto=format&fit=crop'}
+    ];
+    let currentCat = '';
     function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function renderCats(){
+        const el = document.getElementById('catList');
+        el.innerHTML = categories.map(c => `
+            <li>
+                <a class="category-item ${currentCat===c.value ? 'active':''}" href="#" onclick="setCat('${esc(c.value)}', event)">
+                    <span class="category-icon"><i class="fa-solid ${c.icon}"></i></span>
+                    <span>${esc(c.name)}</span>
+                </a>
+            </li>`).join('');
+    }
     function render(){
         const q = document.getElementById('q').value.trim().toLowerCase();
-        const list = ads.filter(a => (currentCat==='همه' || a.cat===currentCat) && (!q || (a.title+a.meta+a.price+a.city+a.cat).toLowerCase().includes(q)));
+        const list = ads.filter(a => (currentCat==='' || a.cat===currentCat) && (!q || (a.title+a.meta+a.price+a.time+a.cat).toLowerCase().includes(q)));
         const grid = document.getElementById('adsGrid');
         const empty = document.getElementById('emptyState');
-        document.getElementById('statCount').textContent = list.length + '+';
-        document.getElementById('resultText').textContent = q ? `نتایج جستجو برای «${q}»` : 'جدیدترین آگهی‌های منتشرشده';
-        document.getElementById('clearFilter').style.display = (q || currentCat!=='همه') ? 'inline' : 'none';
+        const filters = document.getElementById('activeFilters');
+        const parts = [];
+        if(q) parts.push(`<span class="filter-pill">جستجو: ${esc(q)}</span>`);
+        if(currentCat) parts.push(`<span class="filter-pill">دسته: ${esc(currentCat)}</span>`);
+        if(parts.length){ filters.style.display='flex'; filters.innerHTML = parts.join('') + '<a class="clear-filters" href="#" onclick="resetAll(event)">حذف همه</a>'; }
+        else { filters.style.display='none'; filters.innerHTML=''; }
         if(!list.length){ grid.innerHTML=''; empty.style.display='block'; return; }
         empty.style.display='none';
         grid.innerHTML = list.map(a => `
-            <article class="ad-card glass">
-                <div class="ad-card-body">
-                    <div class="ad-card-content">
-                        <div class="ad-topline"><span class="ad-badge">${esc(a.cat)}</span></div>
-                        <h3 class="ad-title">${esc(a.title)}</h3>
-                        <div class="ad-meta">
-                            <span>${esc(a.meta)}</span>
-                            <span class="ad-price">${esc(a.price)}</span>
+            <article class="ad-card">
+                <a class="ad-card-link" href="#" onclick="event.preventDefault()">
+                    <div class="ad-card-body">
+                        <div class="ad-content">
+                            <h2 class="ad-title">${esc(a.title)}</h2>
+                            <div class="ad-lines">
+                                <p class="ad-line">${esc(a.meta)}</p>
+                                <p class="ad-line">${esc(a.price)}</p>
+                                <p class="ad-line ad-line-muted">${esc(a.time)}</p>
+                            </div>
                         </div>
-                        <div class="ad-foot">
-                            <span class="ad-time"><i class="fa-regular fa-clock"></i> ${esc(a.time)}</span>
-                            <span class="ad-city"><i class="fa-solid fa-location-dot"></i> ${esc(a.city)}</span>
+                        <div class="ad-thumb">
+                            <img src="${esc(a.img)}" alt="${esc(a.title)}" loading="lazy">
                         </div>
                     </div>
-                    <div class="ad-thumb">
-                        <img src="${esc(a.img)}" alt="${esc(a.title)}" loading="lazy">
-                        <div class="ad-thumb-overlay"></div>
-                    </div>
-                </div>
+                </a>
             </article>`).join('');
     }
-    function setCat(cat, el){ currentCat = cat; document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); render(); }
-    function filterAds(){ render(); }
-    function resetFilters(e){ if(e) e.preventDefault(); currentCat='همه'; document.getElementById('q').value=''; document.querySelectorAll('.cat-chip').forEach(c=>c.classList.toggle('active', c.dataset.cat==='همه')); render(); }
-    function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)'; clearTimeout(window.__toast); window.__toast=setTimeout(()=>{t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(-20px)';}, 2200); }
-    function openModal(title, text){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalText').textContent=text; const m=document.getElementById('demoModal'); m.style.display='flex'; }
-    function closeModal(){ document.getElementById('demoModal').style.display='none'; }
-    function openPostDemo(e){ e.preventDefault(); openModal('ثبت آگهی (دمو)', 'این نسخه آنلاین برای نمایش UI ساخته شده. برای ثبت آگهی واقعی، نسخه PHP + MySQL پروژه را روی XAMPP اجرا کنید (فایل‌های کامل داخل ریپو هست).'); }
-    function openLoginDemo(e){ e.preventDefault(); openModal('ورود (دمو)', 'این صفحه نمایشی است. نسخه کامل ورود در فایل login.php داخل همین پروژه آماده شده و با دیتابیس MySQL کار می‌کند.'); }
-    document.getElementById('demoModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
-    render();
+    function setCat(v,e){ e.preventDefault(); currentCat=v; renderCats(); render(); }
+    function resetAll(e){ e.preventDefault(); currentCat=''; document.getElementById('q').value=''; renderCats(); render(); }
+    function demoMsg(e){ e.preventDefault(); alert('این نسخه نمایشی (آنلاین) است. نسخه کامل PHP + MySQL داخل ریپوی پروژه قرار دارد.'); }
+    renderCats(); render();
     </script>
 </body>
 </html>

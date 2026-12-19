@@ -19,26 +19,23 @@ if (db_ready()) {
     $where = [];
     $params = [];
     $types = '';
-    // detect status column gracefully
     $hasStatus = false;
     $cols = @mysqli_query($db, "SHOW COLUMNS FROM agahi LIKE 'status'");
     if ($cols && mysqli_num_rows($cols) > 0) { $hasStatus = true; }
     if ($hasStatus) $where[] = "status = 'active'";
-
     if ($q !== '') {
         $where[] = "(onvan LIKE ? OR karkard LIKE ? OR price LIKE ?)";
         $like = '%' . $q . '%';
         $params[] = $like; $params[] = $like; $params[] = $like;
         $types .= 'sss';
     }
-    if ($category !== '' && $category !== 'همه') {
+    if ($category !== '' && $category !== 'همه' && $category !== '') {
         $where[] = "category = ?";
         $params[] = $category;
         $types .= 's';
     }
     if (count($where) > 0) $sqlBase .= " WHERE " . implode(' AND ', $where);
     $sqlBase .= " ORDER BY id DESC";
-
     $stmt = @mysqli_prepare($db, $sqlBase);
     if ($stmt) {
         if ($types !== '') { @mysqli_stmt_bind_param($stmt, $types, ...$params); }
@@ -51,178 +48,201 @@ if (db_ready()) {
         if ($fallback) { while ($row = mysqli_fetch_assoc($fallback)) { $ads[] = $row; } }
     }
 }
+if (!db_ready() || (count($ads) === 0 && $q === '' && $category === '')) { $ads = $sampleAds; }
 
-if (!db_ready() || (count($ads) === 0 && $q === '' && ($category === '' || $category === 'همه'))) {
-    // show samples when DB unavailable or empty (and no active filter)
-    if (!db_ready() || count($ads) === 0) $ads = $sampleAds;
-}
-if (db_ready() && count($ads) === 0) {
-    // filtered result is empty: keep empty
-}
-
-$categories = ['همه', 'وسایل نقلیه', 'کالای دیجیتال', 'خانه و آشپزخانه', 'خدمات', 'وسایل شخصی', 'ورزش و سرگرمی', 'اجتماعی', 'سایر'];
+$categories = [
+    ['name' => 'املاک', 'icon' => 'fa-building'],
+    ['name' => 'وسایل نقلیه', 'icon' => 'fa-car'],
+    ['name' => 'کالای دیجیتال', 'icon' => 'fa-mobile-screen'],
+    ['name' => 'خانه و آشپزخانه', 'icon' => 'fa-couch'],
+    ['name' => 'خدمات', 'icon' => 'fa-screwdriver-wrench'],
+    ['name' => 'وسایل شخصی', 'icon' => 'fa-shirt'],
+    ['name' => 'سرگرمی و فراغت', 'icon' => 'fa-dice'],
+    ['name' => 'اجتماعی', 'icon' => 'fa-user-group'],
+    ['name' => 'تجهیزات و صنعتی', 'icon' => 'fa-briefcase'],
+    ['name' => 'استخدام و کاریابی', 'icon' => 'fa-user-tie'],
+];
 function e($v) { return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
-$demoMode = !db_ready();
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#7c1d2e">
-    <title>دیوار | خرید و فروش آنلاین</title>
+    <meta name="theme-color" content="#a62626">
+    <title>دیوار تهران: مرجع انواع نیازمندی و آگهی‌های نو و دست دو در شهر تهران</title>
     <link rel="icon" href="https://s100.divarcdn.com/static/thewall-assets/favicon-16x16.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="bg-orb orb-1"></div>
-    <div class="bg-orb orb-2"></div>
-    <div class="bg-orb orb-3"></div>
-
     <div class="app">
         <header class="topbar">
             <div class="topbar-inner">
-                <a class="brand" href="index.php" aria-label="دیوار">
-                    <span class="brand-mark">دیوار</span>
-                    <span class="brand-tag">نسخه ویژه</span>
-                </a>
-                <form class="searchbar" method="get" action="index.php">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" name="q" value="<?php echo e($q); ?>" placeholder="جستجو در همهٔ آگهی‌ها..." aria-label="جستجو">
-                    <?php if ($category !== ''): ?><input type="hidden" name="cat" value="<?php echo e($category); ?>"><?php endif; ?>
-                </form>
-                <div class="topbar-actions">
-                    <div class="location-pill" title="شهر">
+                <div class="topbar-right">
+                    <a class="brand" href="index.php" aria-label="دیوار">
+                        <img class="brand-logo" src="https://s100.divarcdn.com/static/thewall-assets/mobile-logo.svg" alt="دیوار" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+                        <span class="brand-fallback" style="display:none;">دیوار</span>
+                    </a>
+                    <button class="location-btn" type="button">
                         <i class="fa-solid fa-location-dot"></i>
                         <span>تهران</span>
-                    </div>
-                    <a class="btn-primary desktop-only" href="sabt-agahi.php">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>ثبت آگهی</span>
-                    </a>
-                    <a class="icon-btn desktop-only" href="login.php" aria-label="دیوار من">
+                    </button>
+                    <button class="category-btn desktop-only" type="button">
+                        <span>دسته‌ها</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+
+                <form class="searchbar" method="get" action="index.php">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="q" value="<?php echo e($q); ?>" placeholder="جستجو در همهٔ آگهی‌ها" aria-label="جستجو در همهٔ آگهی‌ها">
+                    <?php if ($category !== ''): ?><input type="hidden" name="cat" value="<?php echo e($category); ?>"><?php endif; ?>
+                </form>
+
+                <div class="topbar-left">
+                    <a class="nav-link desktop-only" href="login.php">
                         <i class="fa-regular fa-user"></i>
+                        <span>دیوار من</span>
                     </a>
+                    <a class="nav-link desktop-only" href="chat.php">
+                        <i class="fa-regular fa-comment"></i>
+                        <span>چت</span>
+                    </a>
+                    <a class="nav-link desktop-only" href="#">
+                        <span>پشتیبانی</span>
+                    </a>
+                    <a class="btn-primary" href="sabt-agahi.php">ثبت آگهی</a>
                 </div>
             </div>
         </header>
 
-        <main class="page">
-            <section class="hero glass">
-                <div class="hero-text">
-                    <p class="eyebrow"><i class="fa-solid fa-sparkles"></i> خرید و فروش بی‌واسطه، سریع و امن</p>
-                    <h1>هرچی می‌خوای، <span class="text-gradient">نزدیک خودت</span> پیدا کن</h1>
-                    <p class="hero-sub">آگهی‌های تازه رو ببین، مقایسه کن و در چند ثانیه آگهی خودت رو منتشر کن. ساده، سریع و شیک.</p>
-                    <div class="hero-cta">
-                        <a class="btn-primary" href="sabt-agahi.php"><i class="fa-solid fa-plus"></i> ثبت آگهی رایگان</a>
-                        <a class="btn-ghost" href="#ads"><i class="fa-solid fa-arrow-down"></i> مشاهده آگهی‌ها</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h2 class="sidebar-title">دسته‌ها</h2>
+                    <ul class="category-list">
+                        <li>
+                            <a class="category-item <?php echo ($category === '' || $category === 'همه') ? 'active' : ''; ?>" href="index.php">
+                                <span class="category-icon"><i class="fa-solid fa-layer-group"></i></span>
+                                <span>همه آگهی‌ها</span>
+                            </a>
+                        </li>
+                        <?php foreach ($categories as $cat):
+                            $isActive = ($category === $cat['name']);
+                            $href = 'index.php?cat=' . urlencode($cat['name']) . ($q !== '' ? '&q=' . urlencode($q) : '');
+                        ?>
+                        <li>
+                            <a class="category-item <?php echo $isActive ? 'active' : ''; ?>" href="<?php echo $href; ?>">
+                                <span class="category-icon"><i class="fa-solid <?php echo $cat['icon']; ?>"></i></span>
+                                <span><?php echo e($cat['name']); ?></span>
+                            </a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section sidebar-filters">
+                    <div class="filter-box">
+                        <button class="filter-toggle" type="button">
+                            <i class="fa-solid fa-chevron-down"></i>
+                            <span>قیمت</span>
+                        </button>
+                    </div>
+                    <div class="filter-box">
+                        <button class="filter-toggle" type="button">
+                            <i class="fa-solid fa-chevron-down"></i>
+                            <span>وضعیت آگهی</span>
+                        </button>
                     </div>
                 </div>
-                <div class="hero-panel">
-                    <div class="hero-stats">
-                        <div class="stat glass-soft">
-                            <span class="stat-num"><?php echo count($ads); ?>+</span>
-                            <span class="stat-label">آگهی فعال</span>
-                        </div>
-                        <div class="stat glass-soft">
-                            <span class="stat-num">آسان</span>
-                            <span class="stat-label">ثبت آگهی</span>
-                        </div>
-                        <div class="stat glass-soft">
-                            <span class="stat-num">رایگان</span>
-                            <span class="stat-label">بدون واسطه</span>
-                        </div>
-                    </div>
-                    <div class="trust-row">
-                        <span><i class="fa-solid fa-shield-halved"></i> تجربه کاربری امن</span>
-                        <span><i class="fa-solid fa-bolt"></i> سریع و سبک</span>
-                    </div>
-                </div>
-            </section>
 
-            <?php if ($demoMode): ?>
-            <div class="demo-badge glass-soft"><i class="fa-solid fa-circle-info"></i> حالت نمایشی: برای فعال شدن دیتابیس، فایل <code>database.sql</code> را در XAMPP ایمپورت کنید.</div>
-            <?php endif; ?>
-
-            <section class="categories" aria-label="دسته‌بندی‌ها">
-                <div class="cat-scroll">
-                    <?php foreach ($categories as $cat):
-                        $active = ($category === $cat || ($category === '' && $cat === 'همه'));
-                        $href = 'index.php?cat=' . urlencode($cat) . ($q !== '' ? '&q=' . urlencode($q) : '');
-                    ?>
-                        <a class="cat-chip <?php echo $active ? 'active' : ''; ?>" href="<?php echo $href; ?>"><?php echo e($cat); ?></a>
-                    <?php endforeach; ?>
+                <div class="sidebar-footer-links">
+                    <a href="#">درباره دیوار</a>
+                    <a href="#">پشتیبانی</a>
+                    <a href="#">بلاگ</a>
                 </div>
-            </section>
+            </aside>
 
-            <section class="section-head" id="ads">
-                <div>
-                    <h2>آگهی‌های تازه</h2>
-                    <p class="muted"><?php echo $q !== '' ? 'نتایج جستجو برای «' . e($q) . '»' : 'جدیدترین آگهی‌های منتشرشده'; ?></p>
+            <main class="main-content">
+                <div class="content-head">
+                    <h1 class="page-heading-text">دیوار تهران: انواع آگهی‌ها و خدمات در تهران</h1>
                 </div>
-                <?php if ($q !== '' || ($category !== '' && $category !== 'همه')): ?>
-                    <a class="link-muted" href="index.php">حذف فیلتر</a>
+
+                <?php if ($q !== '' || $category !== ''): ?>
+                <div class="active-filters">
+                    <?php if ($q !== ''): ?><span class="filter-pill">جستجو: <?php echo e($q); ?></span><?php endif; ?>
+                    <?php if ($category !== ''): ?><span class="filter-pill">دسته: <?php echo e($category); ?></span><?php endif; ?>
+                    <a class="clear-filters" href="index.php">حذف همه</a>
+                </div>
                 <?php endif; ?>
-            </section>
 
-            <?php if (count($ads) === 0): ?>
-                <div class="empty glass">
-                    <div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div>
-                    <h3>آگهی‌ای پیدا نشد</h3>
-                    <p>فعلاً آگهی‌ای با این مشخصات نداریم. می‌تونی اولین آگهی رو خودت ثبت کنی.</p>
-                    <a class="btn-primary" href="sabt-agahi.php">ثبت آگهی</a>
-                </div>
-            <?php else: ?>
-                <section class="ads-grid">
-                    <?php foreach ($ads as $ad):
-                        $img = !empty($ad['img_agahi']) ? $ad['img_agahi'] : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80&auto=format&fit=crop';
-                        $title = $ad['onvan'] ?? 'بدون عنوان';
-                        $meta1 = $ad['price'] ?? '';
-                        $meta2 = $ad['karkard'] ?? '';
-                        $meta3 = $ad['saat'] ?? '';
-                        $city  = $ad['city'] ?? 'تهران';
-                    ?>
-                    <article class="ad-card glass">
-                        <div class="ad-card-body">
-                            <div class="ad-card-content">
-                                <div class="ad-topline">
-                                    <span class="ad-badge"><?php echo e($ad['category'] ?? 'آگهی'); ?></span>
+                <?php if (count($ads) === 0): ?>
+                    <div class="empty">
+                        <img src="https://s100.divarcdn.com/statics/2024/05/empty-state.7f2a6d2a.svg" alt="" class="empty-ill" onerror="this.style.display='none'">
+                        <h3>آگهی‌ای پیدا نشد</h3>
+                        <p>با این فیلترها نتیجه‌ای پیدا نکردیم.</p>
+                    </div>
+                <?php else: ?>
+                    <section class="ads-grid">
+                        <?php foreach ($ads as $ad):
+                            $img = !empty($ad['img_agahi']) ? $ad['img_agahi'] : '';
+                            $title = $ad['onvan'] ?? 'بدون عنوان';
+                            $meta1 = $ad['price'] ?? '';
+                            $meta2 = $ad['karkard'] ?? '';
+                            $meta3 = $ad['saat'] ?? '';
+                        ?>
+                        <article class="ad-card">
+                            <a class="ad-card-link" href="#">
+                                <div class="ad-card-body">
+                                    <div class="ad-content">
+                                        <h2 class="ad-title"><?php echo e($title); ?></h2>
+                                        <div class="ad-lines">
+                                            <?php if ($meta2 !== ''): ?><p class="ad-line"><?php echo e($meta2); ?></p><?php endif; ?>
+                                            <?php if ($meta1 !== ''): ?><p class="ad-line"><?php echo e($meta1); ?></p><?php endif; ?>
+                                            <?php if ($meta3 !== ''): ?><p class="ad-line ad-line-muted"><?php echo e($meta3); ?></p><?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="ad-thumb <?php echo $img === '' ? 'ad-thumb-empty' : ''; ?>">
+                                        <?php if ($img !== ''): ?>
+                                            <img src="<?php echo e($img); ?>" alt="<?php echo e($title); ?>" loading="lazy">
+                                        <?php else: ?>
+                                            <i class="fa-regular fa-image"></i>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
-                                <h3 class="ad-title"><?php echo e($title); ?></h3>
-                                <div class="ad-meta">
-                                    <?php if ($meta2 !== ''): ?><span><?php echo e($meta2); ?></span><?php endif; ?>
-                                    <?php if ($meta1 !== ''): ?><span class="ad-price"><?php echo e($meta1); ?></span><?php endif; ?>
-                                </div>
-                                <div class="ad-foot">
-                                    <span class="ad-time"><i class="fa-regular fa-clock"></i> <?php echo e($meta3 !== '' ? $meta3 : $city); ?></span>
-                                    <span class="ad-city"><i class="fa-solid fa-location-dot"></i> <?php echo e($city); ?></span>
-                                </div>
-                            </div>
-                            <div class="ad-thumb">
-                                <img src="<?php echo e($img); ?>" alt="<?php echo e($title); ?>" loading="lazy">
-                                <div class="ad-thumb-overlay"></div>
-                            </div>
-                        </div>
-                    </article>
-                    <?php endforeach; ?>
-                </section>
-            <?php endif; ?>
-        </main>
-
-        <footer class="site-footer">
-            <p>ساخته‌شده با ❤️ برای نمونه‌کار — <span class="brand-inline">دیوار</span></p>
-        </footer>
+                            </a>
+                        </article>
+                        <?php endforeach; ?>
+                    </section>
+                <?php endif; ?>
+            </main>
+        </div>
 
         <nav class="bottom-nav" aria-label="ناوبری اصلی">
-            <a class="nav-item active" href="index.php"><span class="nav-icon"><i class="fa-solid fa-house"></i></span><span class="nav-label">آگهی‌ها</span></a>
-            <a class="nav-item" href="#"><span class="nav-icon"><i class="fa-regular fa-bookmark"></i></span><span class="nav-label">نشان‌ها</span></a>
-            <a class="nav-item nav-item-primary" href="sabt-agahi.php"><span class="nav-icon nav-icon-plus"><i class="fa-solid fa-circle-plus"></i></span><span class="nav-label">ثبت آگهی</span></a>
-            <a class="nav-item" href="chat.php"><span class="nav-icon"><i class="fa-regular fa-comment-dots"></i></span><span class="nav-label">چت</span></a>
-            <a class="nav-item" href="login.php"><span class="nav-icon"><i class="fa-regular fa-user"></i></span><span class="nav-label">دیوار من</span></a>
+            <a class="nav-item active" href="index.php">
+                <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
+                <span class="nav-label">آگهی‌ها</span>
+            </a>
+            <a class="nav-item" href="#">
+                <span class="nav-icon"><i class="fa-solid fa-list"></i></span>
+                <span class="nav-label">دسته‌ها</span>
+            </a>
+            <a class="nav-item" href="sabt-agahi.php">
+                <span class="nav-icon"><i class="fa-solid fa-circle-plus"></i></span>
+                <span class="nav-label">ثبت آگهی</span>
+            </a>
+            <a class="nav-item" href="chat.php">
+                <span class="nav-icon"><i class="fa-regular fa-comment"></i></span>
+                <span class="nav-label">چت</span>
+            </a>
+            <a class="nav-item" href="login.php">
+                <span class="nav-icon"><i class="fa-regular fa-user"></i></span>
+                <span class="nav-label">دیوار من</span>
+            </a>
         </nav>
     </div>
 </body>
