@@ -1,0 +1,24 @@
+﻿# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+debug.log
+*.log
+
+# Uploaded files (keep folder)
+uploads/*
+!uploads/.gitkeep
+
+# Local/vendor bundles (using CDN in this project)
+fontawesome/
+bootstrap.min.css
+bootstrap.min.js
+
+# Legacy unused assets
+divar.png
+divar2.png
+download.svg
+location-dot.svg
